@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Приглашение на 8 Марта</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ff9ac6, #ffe3f0);
+            text-align: center;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        header {
+            background: white;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 { color: #cc0066; margin: 10px 0; }
+
+        .menu { margin-top: 10px; }
+
+        select, button {
+            padding: 10px 20px;
+            border-radius: 25px;
+            border: none;
+            background: #ff4da6;
+            color: white;
+            font-size: 14px;
+            margin: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 77, 166, 0.3);
+        }
+
+        button:hover { background: #e63991; transform: translateY(-2px); }
+        button:active { transform: scale(0.95); }
+
+        .container { padding: 30px; }
+
+        .gift {
+            font-size: 130px;
+            cursor: pointer;
+            transition: 0.4s;
+            display: inline-block;
+            user-select: none;
+        }
+
+        .gift:hover { transform: rotate(-5deg) scale(1.05); }
+        .gift:active { transform: scale(1.2) rotate(10deg); }
+
+        .invite {
+            display: none;
+            background: white;
+            max-width: 500px;
+            margin: 20px auto;
+            padding: 25px;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            animation: fade 0.8s ease-out;
+        }
+
+        @keyframes fade {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; }
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 15px;
+            border-radius: 15px;
+            border: 1px solid #ffc2df;
+            box-sizing: border-box;
+            font-size: 16px;
+            resize: none;
+        }
+
+        img {
+            max-width: 100%;
+            border-radius: 15px;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        audio { width: 100%; margin-top: 15px; }
+
+        .flower {
+            position: fixed;
+            top: -30px;
+            font-size: 24px;
+            pointer-events: none;
+            z-index: 999;
+            animation: fall linear infinite;
+        }
+
+        @keyframes fall {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        #result {
+            margin-top: 20px;
+            padding: 15px;
+            border-top: 2px dashed #ffc2df;
+        }
+
+        .copy-btn { background: #6c5ce7 !important; }
+
+        footer { padding: 20px; color: #884466; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🌷 С 8 Марта! 🌷</h1>
+    <div class="menu">
+        Выберите цветы:
+        <select id="flowerType">
+            <option value="🌸">Сакура</option>
+            <option value="🌹">Розы</option>
+            <option value="🌺">Гибискус</option>
+            <option value="🌷">Тюльпаны</option>
+        </select>
+        <button onclick="startFlowers()">Включить листопад</button>
+    </div>
+</header>
+
+<div class="container">
+    <div id="giftBox" class="gift" onclick="openGift()">🎁</div>
+    <p id="hint">Нажмите на подарок 3 раза, чтобы открыть!</p>
+
+    <div class="invite" id="invite">
+        <h2>💌 Создать приглашение</h2>
+        <textarea id="text" placeholder="Напиши здесь самые теплые слова..."></textarea>
+        
+        <div style="text-align: left; margin: 15px 0;">
+            <label>🖼 Фото:</label><br>
+            <input type="file" id="photo" accept="image/*"><br><br>
+            <label>🎵 Музыка:</label><br>
+            <input type="file" id="music" accept="audio/*">
+        </div>
+
+        <button onclick="showInvite()">Показать результат</button>
+        <button class="copy-btn" onclick="copyText()">Скопировать текст</button>
+
+        <div id="result"></div>
+    </div>
+</div>
+
+<footer>Сделано с ❤️</footer>
+
+<script>
+    let clicks = 0;
+
+    function openGift() {
+        clicks++;
+        if (clicks < 3) {
+            document.getElementById("giftBox").style.transform = `scale(${1 + clicks * 0.1})`;
+        }
+        if (clicks >= 3) {
+            document.getElementById("invite").style.display = "block";
+            document.getElementById("giftBox").innerHTML = "🔓";
+            document.getElementById("hint").innerText = "Сюрприз открыт!";
+        }
+    }
+
+    function showInvite() {
+        let text = document.getElementById("text").value;
+        let result = document.getElementById("result");
+        
+        result.innerHTML = text ? `<h3>Текст поздравления:</h3><p id="finalText">${text}</p>` : "";
+
+        let photo = document.getElementById("photo").files[0];
+        if (photo) {
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                let img = document.createElement("img");
+                img.src = e.target.result;
+                result.appendChild(img);
+            }
+            reader.readAsDataURL(photo);
+        }
+
+        let music = document.getElementById("music").files[0];
+        if (music) {
+            let url = URL.createObjectURL(music);
+            let audio = document.createElement("audio");
+            audio.controls = true;
+            audio.autoplay = true;
+            audio.src = url;
+            result.appendChild(audio);
+        }
+    }
+
+    function copyText() {
+        let text = document.getElementById("text").value;
+        if (text) {
+            navigator.clipboard.writeText(text);
+            alert("Текст скопирован в буфер обмена! ✨");
+        } else {
+            alert("Сначала напиши что-нибудь в поле выше.");
+        }
+    }
+
+    let flowerInterval;
+    function startFlowers() {
+        clearInterval(flowerInterval);
+        flowerInterval = setInterval(createFlower, 400);
+    }
+
+    function createFlower() {
+        let flower = document.createElement("div");
+        flower.className = "flower";
+        let type = document.getElementById("flowerType").value;
+        flower.innerHTML = type;
+        flower.style.left = Math.random() * 100 + "vw";
+        flower.style.fontSize = (Math.random() * 20 + 10) + "px";
+        flower.style.animationDuration = (3 + Math.random() * 5) + "s";
+        document.body.appendChild(flower);
+        setTimeout(() => flower.remove(), 8000);
+    }
+</script>
+
+</body>
+</html>
